@@ -159,16 +159,16 @@
           <Type>0</Type>
           <LineNumber>845</LineNumber>
           <EnabledFlag>1</EnabledFlag>
-          <Address>134228428</Address>
+          <Address>0</Address>
           <ByteObject>0</ByteObject>
           <HtxType>0</HtxType>
           <ManyObjects>0</ManyObjects>
           <SizeOfObject>0</SizeOfObject>
           <BreakByAccess>0</BreakByAccess>
-          <BreakIfRCount>1</BreakIfRCount>
+          <BreakIfRCount>0</BreakIfRCount>
           <Filename>../Middlewares/Third_Party/FreeRTOS/Source/queue.c</Filename>
           <ExecCommand></ExecCommand>
-          <Expression>\\homework_06\../Middlewares/Third_Party/FreeRTOS/Source/queue.c\845</Expression>
+          <Expression></Expression>
         </Bp>
       </Breakpoint>
       <Tracepoint>
@@ -669,7 +669,7 @@
       <GroupNumber>6</GroupNumber>
       <FileNumber>34</FileNumber>
       <FileType>1</FileType>
-      <tvExp>1</tvExp>
+      <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>..\BSP\key\src\bsp_key.c</PathWithFileName>
@@ -681,7 +681,7 @@
       <GroupNumber>6</GroupNumber>
       <FileNumber>35</FileNumber>
       <FileType>1</FileType>
-      <tvExp>0</tvExp>
+      <tvExp>1</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>..\BSP\led\src\bsp_led.c</PathWithFileName>
