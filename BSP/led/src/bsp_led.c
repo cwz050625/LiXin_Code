@@ -126,7 +126,7 @@ void led_task_func(void *argument)
 		// message is not immediately available.
 		if( pdTRUE == xQueueReceive(                led_queue, 
                                                &( led_value ), 
-                                        ( TickType_t ) 100000 ) )
+                                        ( TickType_t ) 0 ) )
 		{
 			// pcRxedMessage now points to the struct AMessage variable posted
 			// by vATask.
@@ -142,7 +142,7 @@ void led_task_func(void *argument)
 		}
 	}
     
-    //osDelay(1000);
+    osDelay(100);
   }
   /* USER CODE END 5 */
 }
