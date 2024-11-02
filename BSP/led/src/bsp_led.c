@@ -27,13 +27,17 @@
 #include "bsp_led.h"
 
 //******************************** Defines **********************************//
+//*********************Global_Var **********************//
+static uint32_t g_blink_times = 0; // 1: blink 1, 5£º blink 5
+static uint32_t g_blink_order = 0;
+//*********************Global_Var **********************//
 
 //*********************Thread_Func **********************//
 osThreadId_t              led_TaskHandle;
 const osThreadAttr_t led_Task_attributes = {
   .name = "led_Task",
   .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityHigh,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 //*********************Thread_Func **********************//
 
@@ -89,6 +93,51 @@ led_status_t led_on_off(led_operation_t led_operation)
     return ret;
 }
 
+/**
+ * @brief Instantiates the bsp_led_handler_t target.
+ * 
+ * Steps:
+ *  1.doing the specific operations
+ *  
+ * @param[in] void 
+ * 
+ * @return led_handler_status_t : Status of the function.
+ * 
+ * */
+led_status_t led_on_off_timer_irq(led_operation_t led_operation)
+{
+    led_status_t ret = LED_OK;
+    
+//    if ( LED_ON            == led_operation )
+//    {
+//        //1. Make the LED ON
+//        HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET); 
+//    }
+//    
+//    if ( LED_OFF           == led_operation )
+//    {
+//        //1. Make the LED OFF
+//        HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_SET);
+//    }
+    
+//    if ( LED_TOGGLE        == led_operation )
+//    {
+//        //1. Make the LED toggle
+//        HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+//    }
+    if ( LED_BLINK_1_TIMES  == led_operation )
+    {
+       g_blink_times = 1; // 1: blink 1, 5£º blink 5
+       g_blink_order = 0;
+    }
+    if ( LED_BLINK_10_TIMES == led_operation )
+    {
+       g_blink_times = 10; // 1: blink 1, 5£º blink 5
+       g_blink_order = 0;
+    }
+
+    return ret;
+}
 
 /**
  * @brief key_task_func for thread to run.
@@ -130,10 +179,12 @@ void led_task_func(void *argument)
 		{
 			// pcRxedMessage now points to the struct AMessage variable posted
 			// by vATask.
+
             printf("received led_queue value = [%d] at time [%d] \r\n " , 
-                                                                     led_value,
+                                                                   led_value,
                                                                 HAL_GetTick());
-            led_ret = led_on_off(led_value);
+
+            led_ret = led_on_off_timer_irq(led_value);
             if ( LED_OK == led_ret )
             {
                 printf("led_on_off successfully at time [%d] \r\n", \
@@ -148,4 +199,41 @@ void led_task_func(void *argument)
 }
 
 
+/**
+ * @brief led_callback_in_timer2 for timer to run.
+ * 
+ * Steps:
+ *  1.doing the specific operations
+ *  
+ * @param[in] void 
+ * 
+ * @return led_handler_status_t : Status of the function.
+ * 
+ * */
+led_status_t led_callback_in_timer(void)
+{
+    //1.if the g_blink_times is not zero, then start blink
+    if (g_blink_times > 0)
+    {
+        if (g_blink_order % 2 == 0)
+        {
+            led_on_off(LED_ON);
+        }
+        else
+        {
+            led_on_off(LED_OFF);
+            g_blink_times--;
+        }
+        g_blink_order++;
+    }
+    else
+    {
+        g_blink_order = 0;
+    }
+
+    return LED_OK;
+
+
+
+}
 //******************************** Defines **********************************//

@@ -240,6 +240,7 @@ void key_task_func(void *argument)
                                 " at [%d] tick \r\n", 
                                                HAL_GetTick());
                         event_index = 0;
+                        
                     }
                     else
                     {
