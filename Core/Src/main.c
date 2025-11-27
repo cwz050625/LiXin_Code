@@ -26,6 +26,7 @@
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
 #include "bsp_key.h"
+#include "bsp_led.h"
 
 /* USER CODE END Includes */
 
@@ -56,23 +57,6 @@ const osThreadAttr_t defaultTask_attributes = {
 };
 
 /* USER CODE BEGIN PV */
-//*********************Thread_Func **********************//
-osThreadId_t key_TaskHandle;
-const osThreadAttr_t key_Task_attributes = {
-  .name = "key_Task",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityHigh,
-};
-//*********************Thread_Func **********************//
-
-//*********************Queue_Handler ********************//
-QueueHandle_t key_queue;
-
-//*********************Queue_Handler ********************//
-
-
-
-
 
 
 /* USER CODE END PV */
@@ -106,7 +90,7 @@ void StartDefaultTask(void *argument);
   * @param  void * argument
   * @retval void
 */
-void key_task_func(void *argument);
+
  
 /* USER CODE END PFP */
 
@@ -176,6 +160,7 @@ int main(void)
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   key_TaskHandle = osThreadNew(key_task_func, NULL, &key_Task_attributes);
+  led_TaskHandle = osThreadNew(led_task_func, NULL, &led_Task_attributes);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -313,47 +298,7 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-void key_task_func(void *argument)
-{
-    
-  key_status_t  ket_ret          =          KEY_OK;
-  key_press_status_t key_statues = KEY_NOT_PRESSED;
-  key_queue = xQueueCreate( 10, sizeof( uint32_t ) );
-  uint32_t counter_tick = 0;
-  if (NULL == key_queue )
-  {
-      printf("key_queue created failed \r\n");
-  } 
-  else
-  {
-      printf("key_queue created successfully \r\n");
-  }
-  for(;;)
-  {
-    counter_tick++;
-    //printf("Hellow Key thread\r\n");
-    
-    ket_ret = key_scan(&key_statues);
-    
-    if( KEY_OK == ket_ret)
-    {
-        if ( KEY_PRESSED == key_statues )
-        {
-            printf("Key_Pressed\r\n");
-            if ( pdTRUE == xQueueSendToFront(key_queue,&counter_tick,0))
-            {
-                printf("send successfully\r\n");
-            }
-        }
-    }
-    if( KEY_OK != ket_ret)
-    {
-        printf("Key_not_Pressed\r\n");
-    }        
-    osDelay(100);
-  }
-  /* USER CODE END 5 */
-}
+
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartDefaultTask */
@@ -366,7 +311,8 @@ void key_task_func(void *argument)
 void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
-   uint32_t received_value = 0;
+   uint32_t         received_value =       0;
+   led_operation_t   led_ops_value =  LED_ON;
   /* Infinite loop */
   for(;;)
   {
@@ -380,6 +326,14 @@ void StartDefaultTask(void *argument)
 			// pcRxedMessage now points to the struct AMessage variable posted
 			// by vATask.
             printf("received queue value = [%d]" , received_value);
+            
+            
+            // send the operation to LED
+            led_ops_value = LED_TOGGLE;
+            if ( pdTRUE == xQueueSendToFront(led_queue,&led_ops_value,0))
+            {
+                printf("led send successfully\r\n");
+            }
             
 		}
 	}
