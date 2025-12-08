@@ -9,7 +9,7 @@
  * - stdio.h
  * - stdint.h
  * 
- * @author Jack | R&D Dept. | EternalChip 立芯嵌入式
+ * @author Jack | R&D Dept. | EternalChip 立芯嵌入式  立芯嵌入式
  * 
  * @brief Provide the HAL APIs of Key and corresponding opetions.
  * 
@@ -65,6 +65,8 @@ typedef enum
   LED_ON                = 0,           /* Operation completed successfully.  */
   LED_OFF               = 1,           /* Operation completed successfully.  */
   LED_TOGGLE            = 2,           /* Operation completed successfully.  */
+  LED_BLINK_3_TIMES     = 3,           /* Operation completed successfully.  */
+  LED_INITED_VALUE      = 4,           /* Operation completed successfully.  */
 } led_operation_t;
 
 //******************************** Defines **********************************//

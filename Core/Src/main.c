@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include "bsp_key.h"
 #include "bsp_led.h"
+#include "freertos.h"
 
 /* USER CODE END Includes */
 
@@ -159,7 +160,7 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
-  key_TaskHandle = osThreadNew(key_task_func, NULL, &key_Task_attributes);
+  //key_TaskHandle = osThreadNew(key_task_func, NULL, &key_Task_attributes);
   led_TaskHandle = osThreadNew(led_task_func, NULL, &led_Task_attributes);
   /* USER CODE END RTOS_THREADS */
 
@@ -308,43 +309,62 @@ static void MX_GPIO_Init(void)
   * @retval None
   */
 /* USER CODE END Header_StartDefaultTask */
+/*                 APP TASK              */
 void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
-   uint32_t         received_value =       0;
-   led_operation_t   led_ops_value =  LED_ON;
+  /**************** APP TASK *************/
+  /************   Variables **************/
+
+  key_status_t ret_key_status   =            KEY_OK;
+  key_press_status_t key_value  =   KEY_NOT_PRESSED;
+  led_operation_t led_ops_event =  LED_INITED_VALUE;
+  
+
   /* Infinite loop */
   for(;;)
   {
-    printf("StartDefaultTask\r\n");
-    if( key_queue != 0 )
-	{
-		// Receive a message on the created queue.  Block for 10 ticks if a
-		// message is not immediately available.
-		if( xQueueReceive( key_queue, &( received_value ), ( TickType_t ) 100 ) )
-		{
-			// pcRxedMessage now points to the struct AMessage variable posted
-			// by vATask.
-            printf("received queue value = [%d]" , received_value);
-            
-            
-            // send the operation to LED
-            led_ops_value = LED_TOGGLE;
-            if ( pdTRUE == xQueueSendToFront(led_queue,&led_ops_value,0))
+    printf("APP TASK is running \r\n");
+    //1.检测按键是否按下
+    ret_key_status = key_scan_short_long_press (&key_value,600);
+
+    if(KEY_OK == ret_key_status)
+    {
+      //1.1 判断为短按
+      if(KEY_SHORT_PRESSED == key_value)
+      {
+        
+        printf("short press at [%d] tick \r\n",HAL_GetTick());
+        //2.如果按键是短按，则发送对应的led翻转的消息队列
+        led_ops_event = LED_TOGGLE;
+        if ( pdTRUE == xQueueSendToFront(led_queue,&led_ops_event,0))
             {
-                printf("led send successfully\r\n");
+                printf("LED_TOGGLE successfully at [%d] tick \r\n",
+                                                    HAL_GetTick());
             }
-            
-		}
-	}
-    
-    osDelay(1);
+      }
+
+      //1.2 判断为长按
+      if(KEY_LONG_PRESSED == key_value)
+      {
+        
+        printf("long press at [%d] tick \r\n",HAL_GetTick());
+        //3.如果按键是长按，则发送对应的闪烁3次的消息队列
+        led_ops_event =   LED_BLINK_3_TIMES ;
+        if ( pdTRUE == xQueueSendToFront(led_queue,&led_ops_event,0))
+            {
+                printf("LED_BLINK_3_TIMES successfully at [%d] tick \r\n",
+                                                           HAL_GetTick());
+            }
+      }
+    }
+    osDelay(10);
+
+   /* USER CODE END 5 */
   }
-  /* USER CODE END 5 */
+
+
 }
-
-
-
 /**
   * @brief  Period elapsed callback in non blocking mode
   * @note   This function is called  when TIM1 interrupt took place, inside

@@ -10,7 +10,7 @@
  * - stdio.h
  * - stdint.h
  * 
- * @author Jack | R&D Dept. | EternalChip ¡¢–æ«∂»Î Ω
+ * @author Jack | R&D Dept. | EternalChip ??ß‡????
  * 
  * @brief Provide the HAL APIs of Key and corresponding opetions.
  * 
@@ -59,23 +59,34 @@ led_status_t led_on_off(led_operation_t led_operation)
 {
     led_status_t ret = LED_OK;
     
-    if ( LED_ON     == led_operation )
+    if ( LED_ON            == led_operation )
     {
         //1. Make the LED ON
         HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET); 
     }
     
-    if ( LED_OFF    == led_operation )
+    if ( LED_OFF           == led_operation )
     {
         //1. Make the LED OFF
         HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_SET);
     }
     
-    if ( LED_TOGGLE == led_operation )
+    if ( LED_TOGGLE        == led_operation )
     {
         //1. Make the LED toggle
         HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
     }
+
+    if ( LED_BLINK_3_TIMES == led_operation )
+    {
+        //1. Make the LED blink 3 times
+        for( int i = 0; i<6 ; i++)
+        {
+            HAL_GPIO_TogglePin(LED_GPIO_Port,LED_Pin);
+            vTaskDelay(300);
+        }
+    }
+    return ret;
 }
 
 
@@ -112,12 +123,18 @@ void led_task_func(void *argument)
 	{
 		// Receive a message on the created queue.  Block for 10 ticks if a
 		// message is not immediately available.
-		if( xQueueReceive( led_queue, &( led_value ), ( TickType_t ) 100 ) )
+		if(  pdTRUE == xQueueReceive( led_queue, &( led_value ), 
+                                          ( TickType_t ) 100 ) )
 		{
 			// pcRxedMessage now points to the struct AMessage variable posted
 			// by vATask.
             printf("received led_queue value = [%d]" , led_value);
-            led_on_off(led_value);
+            led_ret = led_on_off(led_value);
+            if( LED_OK == led_ret)
+            {
+                printf("led_on_off work successfully \r\n");
+
+            }
 		}
 	}
     
