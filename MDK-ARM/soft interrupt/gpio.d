@@ -1,0 +1,32 @@
+soft interrupt\gpio.o: ../Core/Src/gpio.c
+soft interrupt\gpio.o: ../Core/Inc/gpio.h
+soft interrupt\gpio.o: ../Core/Inc/main.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
+soft interrupt\gpio.o: ../Core/Inc/stm32f4xx_hal_conf.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h
+soft interrupt\gpio.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
+soft interrupt\gpio.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h
+soft interrupt\gpio.o: ../Drivers/CMSIS/Include/core_cm4.h
+soft interrupt\gpio.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\stdint.h
+soft interrupt\gpio.o: ../Drivers/CMSIS/Include/cmsis_version.h
+soft interrupt\gpio.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
+soft interrupt\gpio.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
+soft interrupt\gpio.o: ../Drivers/CMSIS/Include/mpu_armv7.h
+soft interrupt\gpio.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/system_stm32f4xx.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
+soft interrupt\gpio.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\stddef.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio_ex.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_exti.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma_ex.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash_ex.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash_ramfunc.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h
+soft interrupt\gpio.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
