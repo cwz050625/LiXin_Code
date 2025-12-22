@@ -19,14 +19,12 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "cmsis_os.h"
-#include "queue.h"
-
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
-#include "bsp_key.h"
 #include "bsp_led.h"
+#include "bsp_key_irq.h"
 
 /* USER CODE END Includes */
 
@@ -55,7 +53,6 @@ const osThreadAttr_t defaultTask_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-
 /* USER CODE BEGIN PV */
 
 
@@ -156,10 +153,9 @@ int main(void)
   /* creation of defaultTask */
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
-
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
-  //key_TaskHandle = osThreadNew(key_task_func, NULL, &key_Task_attributes);
+  key_TaskHandle = osThreadNew(key_task_func, NULL, &key_Task_attributes);
   led_TaskHandle = osThreadNew(led_task_func, NULL, &led_Task_attributes);
   /* USER CODE END RTOS_THREADS */
 
@@ -287,11 +283,15 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(LED_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : Key_Pin */
-  GPIO_InitStruct.Pin = Key_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  /*Configure GPIO pin : KEY_Pin */
+  GPIO_InitStruct.Pin = KEY_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(Key_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(KEY_GPIO_Port, &GPIO_InitStruct);
+
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI0_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(EXTI0_IRQn);
 
 /* USER CODE BEGIN MX_GPIO_Init_2 */
 /* USER CODE END MX_GPIO_Init_2 */
@@ -308,60 +308,162 @@ static void MX_GPIO_Init(void)
   * @retval None
   */
 /* USER CODE END Header_StartDefaultTask */
-
 void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
     /*********************APP Task**********************************************/    
     /**     Variables (in stack)            */
-    key_status_t ret_key_status      =             KEY_OK;
-    key_press_status_t key_value     =    KEY_NOT_PRESSED;
-    led_operation_t    led_ops_event =   LED_INITED_VALUE;
+    //led_operation_t    led_ops_event =   LED_INITED_VALUE;
     /**     Variables (in stack)            */
-  /* Infinite loop */
-  for(;;)
-  {
-    printf("APP task is living\r\n");
-    //1.判断长按和短按
-    ret_key_status = key_scan_short_long_press(&key_value, 
-                                                    1000);
-    if( KEY_OK == ret_key_status )
-    {
-        //1.1 判断为短按
-        if( KEY_SHORT_PRESSED == key_value )
-        {
-            printf("short pressed at [%d] tick \r\n", HAL_GetTick());
-            //3.若为短按，则发送对应的LED翻转的消息队列
-            led_ops_event  =  LED_TOGGLE;
-            if ( pdTRUE == xQueueSendToFront(led_queue,&led_ops_event,0))
-            {
-                printf("LED_TOGGLE send successfully at [%d] tick \r\n", 
-                                                            HAL_GetTick());
-            }
-            printf("after send the queue to led\r\n");
-        }
+    /* Infinite loop */   
+    /* USER CODE BEGIN 5 */
+  /**************** APP TASK *************/
+  /************   Variables **************/
 
-        //1.2 判断为长按
-        if( KEY_LONG_PRESSED == key_value )
-        {
-            printf("long pressedat [%d] tick \r\n", HAL_GetTick());
-            //2.若为长按，则发送对应的闪烁3次消息队列
-            led_ops_event  =  LED_BLINK_3_TIMES;
-            if ( pdTRUE == xQueueSendToFront(led_queue,&led_ops_event,0))
-            {
-                printf("LED_BLINK_3_TIMES send successfully at [%d] tick \r\n", 
-                                                                HAL_GetTick());
-            }
-        }
+  key_status_t ret_key_status   =            KEY_OK;
+  key_press_status_t key_value  =   KEY_NOT_PRESSED;
+  led_operation_t led_ops_event =  LED_INITED_VALUE;
+    osDelay(500);
+
+#if 0 // Unity Test #1 error fetch
+    key_press_event_t key_press_event = 
+    {
+        .edge_type    = RASING,
+        .trigger_tick = HAL_GetTick()
+    };
+    
+    if ( NULL == inter_key_queue )
+    {
+        printf( "inter_key_queue not created"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }        
+    if ( pdTRUE == xQueueSendToFront(   inter_key_queue,
+                                        &key_press_event,
+                                       0))
+    {
+        printf( "key_press_event send Raising_event successfully"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
     }
-    HAL_Delay(100);
-    osDelay(100);
-  }
+#endif // End of Test #1 
+   
+#if 0 // Unity Test #2 filting fetch and short press
+    key_press_event_t key_press_event_1 = 
+    {
+        .edge_type    = FAILING,
+        .trigger_tick = HAL_GetTick()
+    };
+    
+    if ( NULL == inter_key_queue )
+    {
+        printf( "inter_key_queue not created"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }        
+    if ( pdTRUE == xQueueSendToFront(    inter_key_queue,
+                                      &key_press_event_1,
+                                                      0))
+    {
+        printf( "key_press_event send Raising_event successfully"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }
+    
+    HAL_Delay(20);
+    
+    key_press_event_t key_press_event_2 = 
+    {
+        .edge_type    = RASING,
+        .trigger_tick = HAL_GetTick()
+    };
+    
+    if ( NULL == inter_key_queue )
+    {
+        printf( "inter_key_queue not created"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }        
+    if ( pdTRUE == xQueueSendToFront(    inter_key_queue,
+                                      &key_press_event_2,
+                                                       0))
+    {
+        printf( "key_press_event send Raising_event successfully"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }
+    
+    
+    
+    
+#endif // End of Test #2   
+
+#if 0 // Unity Test #3 long press
+    key_press_event_t key_press_event_1 = 
+    {
+        .edge_type    = FAILING,
+        .trigger_tick = HAL_GetTick()
+    };
+    
+    if ( NULL == inter_key_queue )
+    {
+        printf( "inter_key_queue not created"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }        
+    if ( pdTRUE == xQueueSendToFront(    inter_key_queue,
+                                      &key_press_event_1,
+                                                      0))
+    {
+        printf( "key_press_event send Raising_event successfully"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }
+    
+    HAL_Delay(600);
+    
+    key_press_event_t key_press_event_2 = 
+    {
+        .edge_type    = RASING,
+        .trigger_tick = HAL_GetTick()
+    };
+    
+    if ( NULL == inter_key_queue )
+    {
+        printf( "inter_key_queue not created"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }        
+    if ( pdTRUE == xQueueSendToFront(    inter_key_queue,
+                                      &key_press_event_2,
+                                                       0))
+    {
+        printf( "key_press_event send Raising_event successfully"
+                " at [%d] tick \r\n", 
+                               HAL_GetTick());
+    }
+    
+    
+    
+    
+#endif // End of Test #3        
+    
+    
+    
+    
+    
+    
+    
+    for(;;)
+    {
+		printf("APP TASK is running \r\n");
+    
+
+        osDelay(100);
+    }
     /*********************APP Task**********************************************/    
   /* USER CODE END 5 */
 }
-
-
 
 /**
   * @brief  Period elapsed callback in non blocking mode

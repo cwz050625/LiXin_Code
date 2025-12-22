@@ -1,4 +1,4 @@
-homework_06\bsp_key.o: ..\BSP\key\src\bsp_key.c
+homework_06\bsp_key.o: ..\..\09_FreeRTOS_Queue_Led\BSP\key\src\bsp_key.c
 homework_06\bsp_key.o: ..\BSP\key\inc\bsp_key.h
 homework_06\bsp_key.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 homework_06\bsp_key.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
