@@ -1,7 +1,7 @@
 homework_06\bsp_key_irq.o: ..\BSP\key_irq\src\bsp_key_irq.c
 homework_06\bsp_key_irq.o: ../BSP/key_irq/inc/bsp_key_irq.h
-homework_06\bsp_key_irq.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
-homework_06\bsp_key_irq.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+homework_06\bsp_key_irq.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\stdint.h
+homework_06\bsp_key_irq.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\stdio.h
 homework_06\bsp_key_irq.o: ../Core/Inc/main.h
 homework_06\bsp_key_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 homework_06\bsp_key_irq.o: ../Core/Inc/stm32f4xx_hal_conf.h
@@ -17,7 +17,7 @@ homework_06\bsp_key_irq.o: ../Drivers/CMSIS/Include/mpu_armv7.h
 homework_06\bsp_key_irq.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/system_stm32f4xx.h
 homework_06\bsp_key_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 homework_06\bsp_key_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-homework_06\bsp_key_irq.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+homework_06\bsp_key_irq.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\stddef.h
 homework_06\bsp_key_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h
 homework_06\bsp_key_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h
 homework_06\bsp_key_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio_ex.h

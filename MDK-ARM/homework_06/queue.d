@@ -1,9 +1,9 @@
 homework_06\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/queue.c
-homework_06\queue.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
-homework_06\queue.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+homework_06\queue.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\stdlib.h
+homework_06\queue.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\string.h
 homework_06\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-homework_06\queue.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
-homework_06\queue.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+homework_06\queue.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\stddef.h
+homework_06\queue.o: D:\keil project\MDK\core\ARM\ARMCC\Bin\..\include\stdint.h
 homework_06\queue.o: ../Core/Inc/FreeRTOSConfig.h
 homework_06\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 homework_06\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
