@@ -158,11 +158,13 @@ void key_task_func(void *argument)
      .edge_type = RASING,
      .trigger_tick = 0
     };
+	
+	key_press_event_t * p_key_press_event  = NULL;
     /**     Variables (in task stack)                              **/
 
     /**     Variables (in OS heap )                                **/
     key_queue       = xQueueCreate( 10, sizeof( key_press_status_t ));
-    inter_key_queue = xQueueCreate( 10, sizeof( key_press_event_t  ));
+    inter_key_queue = xQueueCreate( 10, 4  );
     /**     Variables (in OS heap )                                **/
 
     // check if the queue has been created successfully
@@ -182,10 +184,12 @@ void key_task_func(void *argument)
         printf( "key_task_func running "
                 " at [%d] tick \r\n",  HAL_GetTick());
         //1. check if there is new data about the key press in the queue
-        if( pdTRUE == xQueueReceive(           inter_key_queue,  
-                                          &( key_press_event ), 
-                                           ( TickType_t ) 0 ) )
+        if( pdTRUE == xQueueReceive(             inter_key_queue,  
+                                          &( p_key_press_event ), 
+                                             ( TickType_t ) 0 ) )
         {
+			key_press_event.edge_type     =       p_key_press_event->edge_type;
+			key_press_event.trigger_tick  =    p_key_press_event->trigger_tick;
             printf("key_press_event.trigger_tick = [%d]\r\n",
                                  key_press_event.trigger_tick);
             printf( "inter_key_queue receive key event "
@@ -305,13 +309,36 @@ void key_task_func(void *argument)
  * */
 KEY_CALLBACK 
 {
-    static uint32_t irq_type = FALING_TYPE;
+	
+	HAL_GPIO_WritePin(IRQ_Trace_GPIO_Port, IRQ_Trace_Pin, GPIO_PIN_SET);
+	
+    static uint32_t irq_type = FALING_TYPE;           //.data¶Î
+	
+	
+	
+	static key_press_event_t key_press_event_1 =     // .data¶Î
+    {
+        .edge_type    = FAILING,
+        .trigger_tick = 0
+    };
+	
+    static key_press_event_t key_press_event_2 =     // .data¶Î
+    {
+        .edge_type    = RASING,
+        .trigger_tick = 0
+    };
+    
+    key_press_event_t * p_key_press_event_1 = &key_press_event_1;
+    key_press_event_t * p_key_press_event_2 = &key_press_event_2;
    /*
     1.if trigger first time with falling type,\
       send the event to the inter_key_queue \
       changing the interruption type to Raising
     */
     BaseType_t xHigherPrioritTaskWoken;
+	
+	
+		
     
     if ( FALING_TYPE == irq_type )
     {
@@ -329,7 +356,7 @@ KEY_CALLBACK
         }        
 
         if ( pdTRUE == xQueueSendToFrontFromISR(            inter_key_queue, 
-                                                         &key_press_event_1, 
+                                                         &p_key_press_event_1 , 
                                                     &xHigherPrioritTaskWoken ))
         {
             printf( "key_press_event send FALING_event successfully"
@@ -371,7 +398,7 @@ KEY_CALLBACK
                                    HAL_GetTick());
         }        
         if ( pdTRUE == xQueueSendToFrontFromISR(              inter_key_queue, 
-                                                           &key_press_event_2, 
+                                                           &p_key_press_event_2, 
                                                      &xHigherPrioritTaskWoken ))
         {
             printf( "key_press_event send RASING_event successfully"
@@ -395,5 +422,6 @@ KEY_CALLBACK
     }
     
 
+	HAL_GPIO_WritePin(IRQ_Trace_GPIO_Port, IRQ_Trace_Pin, GPIO_PIN_RESET);
 }
 
